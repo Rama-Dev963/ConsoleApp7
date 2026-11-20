@@ -1,50 +1,113 @@
 ﻿using ConsoleApp7.Entities;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
+using System.Threading.Tasks;
 
-namespace ConsoleApp7.Repositories
+using Task = ConsoleApp7.Entities.Task;
+
+
+namespace ConsoleApp7.Repostories
 {
     public class TaskRepository
     {
         private OurContext context = new OurContext();
 
-        // CREATE
-        public bool CreatePriority(Priority priority)
+        //CREATE
+        public bool CreateTask(Task task)
         {
-            context.Priorities.Add(priority);
+            context.Tasks.Add(task);
             return context.SaveChanges() > 0;
         }
+        //READ
 
-        // READ
-        public List<Priority> GetAllPriorities()
+        public List<Task> GetTasksByUserId(int userId)
         {
-            return context.Priorities.ToList();
+            return context.Tasks
+                .Where(t => t.UserId == userId)
+                .ToList();
         }
-
-        public Priority? GetPriorityById(int id)
+        public List<Task> GetUncompletedTasks()
         {
-            return context.Priorities
-                .FirstOrDefault(p => p.PriorityId == id);
+            return context.Tasks
+                .Where(t => t.IsCompleted == false)
+                .ToList();
         }
-
-        // UPDATE
-        public bool UpdatePriority(Priority priority)
+        public List<Task> GetAllTasks()
         {
-            context.Priorities.Update(priority);
-            return context.SaveChanges() > 0;
+            return context.Tasks.ToList();
         }
-
-        // DELETE
-        public bool DeletePriority(int id)
+        public Task? GetTaskById(int id)
         {
-            Priority? priority = GetPriorityById(id);
+            return context.Tasks.FirstOrDefault(t => t.TaskId == id);
+        }
+        public List<Task> GetCompletedTasks()
+        {
+            return context.Tasks
+                .Where(t => t.IsCompleted == true)
+                .ToList();
+        }
+        public List<Task> GetOverdueTasks()
+        {
+            return context.Tasks
+                .Where(t => t.DueDate < DateTime.Now && t.IsCompleted == false)
+                .ToList();
+        }
+        //UPDATE
 
-            if (priority == null)
+        public bool UpdateAnyTask(Task task)//لا تتحقق من صاحب المهمة، وتسمح بتعديلها لأي مسؤول يستدعيها
+        {
+            Task? existingTask = GetTaskById(task.TaskId);
+
+            if (existingTask == null)
                 return false;
 
-            context.Priorities.Remove(priority);
+            existingTask.Title = task.Title;
+            existingTask.ScheduledAt = task.ScheduledAt;
+            existingTask.DueDate = task.DueDate;
+            existingTask.IsCompleted = task.IsCompleted;
+            existingTask.UserId = task.UserId;
+            existingTask.CategoryId = task.CategoryId;
+            existingTask.PriorityId = task.PriorityId;
+
             return context.SaveChanges() > 0;
         }
+        public bool UpdateMyTask(Task task, int currentUserId)//تتحقق أن المهمة تخص المستخدم الحالي
+        {
+            Task? existingTask = GetTaskById(task.TaskId);
+
+            if (existingTask == null)
+                return false;
+
+            if (existingTask.UserId != currentUserId)
+                return false;
+
+            existingTask.Title = task.Title;
+            existingTask.ScheduledAt = task.ScheduledAt;
+            existingTask.DueDate = task.DueDate;
+            existingTask.IsCompleted = task.IsCompleted;
+            existingTask.CategoryId = task.CategoryId;
+            existingTask.PriorityId = task.PriorityId;
+
+            return context.SaveChanges() > 0;
+        }
+        public bool UpdateTask(Task task)
+        {
+            context.Tasks.Update(task);
+            return context.SaveChanges() > 0;
+        }
+        //DELETE
+        public bool DeleteTask(int id)
+        {
+            Task? task = GetTaskById(id);
+
+            if (task == null)
+                return false;
+
+            context.Tasks.Remove(task);
+            return context.SaveChanges() > 0;
+        }
+
     }
 }
