@@ -1,40 +1,42 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using ConsoleApp7.Entities;
-
-public class GenericRepository<T> where T : class
+namespace ConsoleApp7.Repositories
 {
-    protected OurContext context;
-
-    public GenericRepository(OurContext context)
+    public class GenericRepository<T> where T : class
     {
-        this.context = context;
-    }
+        protected OurContext context;
 
-    public List<T> GetAll()
-    {
-        return context.Set<T>().AsNoTracking().ToList();//Set<T>(): اختار جدول النوع T
-    }
+        public GenericRepository(OurContext context)
+        {
+            this.context = context;
+        }
 
-    public T? GetById(int id)
-    {
-        return context.Set<T>().Find(id);
-    }
+        public List<T> GetAll()
+        {
+            return context.Set<T>().AsNoTracking().ToList();//Set<T>(): اختار جدول النوع T
+        }
 
-    public bool Add(T entity)
-    {
-        context.Set<T>().Add(entity);
-        return context.SaveChanges() > 0;
-    }
+        public T? GetById(int id)
+        {
+            return context.Set<T>().Find(id);
+        }
 
-    public bool Update(T entity)
-    {
-        context.Set<T>().Update(entity);
-        return context.SaveChanges() > 0;
-    }
+        public bool Add(T entity)
+        {
+            context.Set<T>().Add(entity);
+            return context.SaveChanges() > 0;
+        }
 
-    public bool Delete(T entity)
-    {
-        context.Set<T>().Remove(entity);
-        return context.SaveChanges() > 0;
+        public bool Update(T entity)
+        {
+            context.Set<T>().Update(entity);
+            return context.SaveChanges() > 0;
+        }
+
+        public bool Delete(T entity)
+        {
+            context.Set<T>().Remove(entity);
+            return context.SaveChanges() > 0;
+        }
     }
 }
