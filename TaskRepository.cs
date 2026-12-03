@@ -6,7 +6,7 @@ namespace ConsoleApp7.Repositories
 {
     public class TaskRepository : GenericRepository<Task>
     {
-        public TaskRepository(OurContext context) : base(context) { }
+        
         // READ 
         public List<Task> GetTasksByUserId(int userId)
         {
