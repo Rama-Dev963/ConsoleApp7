@@ -1,84 +1,70 @@
-﻿
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using ConsoleApp7.Entities;
-
-
 
 namespace ConsoleApp7.Repositories
 {
-    public class UserRepository
+    public class UserRepository : GenericRepository<User>
     {
-        private OurContext context = new OurContext();
+        public UserRepository(OurContext context) : base(context){}
 
         // CREATE
         public bool CreateUser(User user)
         {
-            context.Users.Add(user);
-            return context.SaveChanges() > 0;//int=>bool
-        }
+            bool u = context.Users.Any(
+                u => u.UserName == user.UserName);
 
-        // READ
-        public List<User> GetAllUsers()
-        {
-            return context.Users.ToList();
-        }
+            if (u)
+                return false;
 
-        public User? GetUserById(int id)
-        {
-            return context.Users.Find(id);
+            return Add(user);
         }
+        // READدالة خاصة بالمستخدمين
         public List<User> GetUsersBornAfter2000()
         {
-            return context.Users
+            return context.Users.AsNoTracking()
                 .Where(u => u.BirthDate.Year > 2000)
                 .ToList();
         }
-
-        // UPDATE
-        public bool UpdateMyAccount(User user)//للمستخدم العادي
+        // UPDATEللمستخدم العادي
+        public bool UpdateMyAccount(User user)
         {
-            User? existingUser = GetUserById(user.UserId);
+            User? u = GetById(user.UserId);
 
-            if (existingUser == null)
+            if (u == null)
                 return false;
 
-            existingUser.UserName = user.UserName;//اسم المستخدم القديم يساوي الاسم الجديد
-            existingUser.BirthDate = user.BirthDate;
-
-            return context.SaveChanges() > 0;
-        }
-        public bool UpdateAnyUser(User user)//لل ADMIN فقط
-        {
-            User? existingUser = GetUserById(user.UserId);
-
-            if (existingUser == null)
-                return false;
-
-            existingUser.UserName = user.UserName;
-            existingUser.BirthDate = user.BirthDate;
-            existingUser.UserRole = user.UserRole;
-            existingUser.IsBanned = user.IsBanned;
+            u.UserName = user.UserName;
+            u.BirthDate = user.BirthDate;
 
             return context.SaveChanges() > 0;
         }
 
-        public bool UpdateUser(User user)
+        // UPDATE للـ Admin
+        public bool UpdateAnyUser(User user)
         {
-            context.Users.Update(user);
+            User? u = GetById(user.UserId);
+
+            if (u == null)
+                return false;
+
+            u.UserName = user.UserName;
+            u.BirthDate = user.BirthDate;
+            u.UserRole = user.UserRole;
+            u.IsBanned = user.IsBanned;
+
             return context.SaveChanges() > 0;
         }
 
         // DELETE
         public bool DeleteUser(int id)
         {
-            User? user = context.Users.FirstOrDefault(u => u.UserId == id);
+            User? user = GetById(id);
 
             if (user == null)
                 return false;
 
-            context.Users.Remove(user);
-            return context.SaveChanges() > 0;
+            return Delete(user);
         }
-        
     }
 }
+
