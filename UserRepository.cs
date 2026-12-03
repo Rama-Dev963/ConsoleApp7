@@ -5,7 +5,7 @@ namespace ConsoleApp7.Repositories
 {
     public class UserRepository : GenericRepository<User>
     {
-        public UserRepository(OurContext context) : base(context){}
+        
 
         // CREATE
         public bool CreateUser(User user)
