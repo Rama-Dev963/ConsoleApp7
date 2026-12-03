@@ -1,15 +1,16 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using ConsoleApp7.Entities;
 namespace ConsoleApp7.Repositories
 {
     public class GenericRepository<T> where T : class
     {
-        protected OurContext context;
+        protected OurContext context = new OurContext();
 
-        public GenericRepository(OurContext context)
-        {
-            this.context = context;
-        }
+
+        /* public GenericRepository(OurContext context)
+         {
+             this.context = context; Dependency Injection ==> over engineering !!
+         }*/
 
         public List<T> GetAll()
         {
